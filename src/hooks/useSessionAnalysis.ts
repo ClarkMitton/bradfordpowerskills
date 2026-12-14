@@ -141,7 +141,7 @@ const autoAnonymizeTranscript = (text: string, names: HighlightedName[]): string
   return result;
 };
 
-// Real transcription using ElevenLabs Speech-to-Text
+// Real transcription using Azure Speech-to-Text
 const transcribeAudio = async (audioBlob: Blob): Promise<string> => {
   const formData = new FormData();
   formData.append("audio", audioBlob, "recording.webm");

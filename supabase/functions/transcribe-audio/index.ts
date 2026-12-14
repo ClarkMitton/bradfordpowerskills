@@ -1,123 +1,81 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { corsHeaders } from "npm:@supabase/supabase-js@2.120.0/cors";
+import { z } from "npm:zod@3.25.76";
+import { audioValidationError, azureTranscriptionUrl, normaliseAzureTranscript } from "./azure.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const timedText = z.object({
+  text: z.string(),
+  offsetMilliseconds: z.number().nonnegative(),
+  durationMilliseconds: z.number().nonnegative(),
+});
+const azureResult = z.object({
+  combinedPhrases: z.array(z.object({ text: z.string() })).default([]),
+  phrases: z.array(timedText.extend({
+    speaker: z.number().int().nonnegative().optional(),
+    words: z.array(timedText).optional(),
+  })).default([]),
+});
+const audioInput = z.object({ audio: z.instanceof(File) });
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
+});
 
-serve(async (req) => {
-  // Handle CORS preflight
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Please submit an audio recording." }, 405);
 
+  // This public audio-in/transcript-out endpoint returns only the caller's
+  // submitted content; it reads no stored sessions or private account data.
   try {
-    const formData = await req.formData();
-    const audioFile = formData.get("audio") as File;
+    let formData: FormData;
+    try { formData = await req.formData(); }
+    catch { return json({ error: "Please submit an audio file using the upload form." }, 400); }
+    const parsed = audioInput.safeParse({ audio: formData.get("audio") });
+    if (!parsed.success) return json({ error: "No audio file provided." }, 400);
+    const audioFile = parsed.data.audio;
+    const validationError = audioValidationError(audioFile.size);
+    if (validationError) return json({ error: validationError }, 400);
 
-    if (!audioFile) {
-      return new Response(
-        JSON.stringify({ error: "No audio file provided" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    const key = Deno.env.get("AZURE_SPEECH_KEY");
+    if (!key) return json({ error: "Azure Speech is not configured. Please check the saved Speech settings." }, 503);
+    let url: string;
+    try {
+      url = azureTranscriptionUrl(Deno.env.get("AZURE_SPEECH_ENDPOINT"), Deno.env.get("AZURE_SPEECH_REGION"));
+    } catch {
+      return json({ error: "Please check the saved Azure Speech endpoint and region." }, 503);
     }
 
-    const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
-    if (!ELEVENLABS_API_KEY) {
-      console.error("ELEVENLABS_API_KEY not configured");
-      return new Response(
-        JSON.stringify({ error: "Transcription service unavailable" }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    console.log(`Transcribing audio file: ${audioFile.name}, size: ${audioFile.size} bytes`);
-
-    // Prepare the request to ElevenLabs
-    const apiFormData = new FormData();
-    apiFormData.append("file", audioFile);
-    apiFormData.append("model_id", "scribe_v1");
-    apiFormData.append("tag_audio_events", "true");
-    apiFormData.append("diarize", "true");
-    apiFormData.append("language_code", "eng");
-
-    const response = await fetch("https://api.elevenlabs.io/v1/speech-to-text", {
-      method: "POST",
-      headers: {
-        "xi-api-key": ELEVENLABS_API_KEY,
-      },
-      body: apiFormData,
+    // Direct upload: no storage bucket, public audio URL or background job.
+    const body = new FormData();
+    body.append("audio", audioFile, audioFile.name);
+    body.append("definition", JSON.stringify({
+      locales: ["en-GB"], diarization: { enabled: true, maxSpeakers: 35 },
+    }));
+    const response = await fetch(url, {
+      method: "POST", headers: { "Ocp-Apim-Subscription-Key": key }, body,
+      redirect: "error",
     });
-
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("ElevenLabs API error:", response.status, errorText);
-
-      // Try to surface provider error details to the client (without leaking secrets)
-      let providerMessage: string | undefined;
-      try {
-        const parsed = JSON.parse(errorText);
-        providerMessage =
-          parsed?.detail?.message ||
-          parsed?.detail?.error ||
-          parsed?.message ||
-          parsed?.error;
-      } catch {
-        // ignore
-      }
-
-      if (response.status === 429) {
-        return new Response(
-          JSON.stringify({
-            error: "Transcription rate limit exceeded. Please try again later.",
-          }),
-          {
-            status: 429,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          }
-        );
-      }
-
-      // ElevenLabs can return 401 when a key is valid but usage is blocked (e.g. unusual activity / free tier disabled)
-      if (response.status === 401 || response.status === 403) {
-        return new Response(
-          JSON.stringify({
-            error:
-              providerMessage ||
-              "Transcription provider rejected the request. Please verify your account/plan and try again.",
-          }),
-          {
-            status: response.status,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          }
-        );
-      }
-
-      return new Response(
-        JSON.stringify({
-          error: providerMessage || "Transcription failed. Please try again.",
-        }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      // Do not log raw provider bodies, recordings, credentials or endpoints.
+      console.error("Azure Speech request rejected", response.status);
+      await response.body?.cancel();
+      const error = response.status === 429
+        ? "Azure Speech is busy or its usage limit has been reached. Please try again later."
+        : response.status === 401 || response.status === 403
+        ? "Azure Speech rejected access. Please check the Speech key and your Azure resource's access and pricing tier."
+        : response.status === 400 || response.status === 413 || response.status === 415
+        ? "Azure could not process this recording. Please use a supported audio file under two hours and smaller than 250 MB."
+        : response.status === 404
+        ? "Azure Speech could not find this service. Please check the endpoint and fast transcription availability."
+        : "Azure Speech could not complete transcription. Please try again later.";
+      return json({ error }, response.status >= 400 && response.status < 600 ? response.status : 502);
     }
 
-    const transcription = await response.json();
-    console.log(`Transcription complete: ${transcription.text?.length || 0} characters`);
-
-    // Return the full transcription data
-    return new Response(
-      JSON.stringify({
-        text: transcription.text,
-        words: transcription.words || [],
-        audioEvents: transcription.audio_events || [],
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-  } catch (error) {
-    console.error("Transcription error:", error);
-    return new Response(
-      JSON.stringify({ error: "Unable to transcribe audio. Please try again." }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    const result = azureResult.safeParse(await response.json());
+    if (!result.success) return json({ error: "Azure returned an unexpected transcription response." }, 502);
+    try { return json(normaliseAzureTranscript(result.data)); }
+    catch { return json({ error: "No speech was detected. Please try a clearer recording." }, 422); }
+  } catch {
+    console.error("Azure Speech transcription request failed");
+    return json({ error: "Unable to transcribe audio with Azure. Please try again later." }, 502);
   }
 });
