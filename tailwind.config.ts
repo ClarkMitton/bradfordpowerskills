@@ -15,7 +15,7 @@ export default {
   	extend: {
   		fontFamily: {
   			sans: [
-  				'Roboto',
+  				'Lexend',
   				'ui-sans-serif',
   				'system-ui',
   				'-apple-system',
@@ -26,19 +26,16 @@ export default {
   				'Noto Sans',
   				'sans-serif'
   			],
+  			pen: ['Reenie Beanie', 'Segoe Print', 'cursive'],
   			heading: [
-  				'Merriweather',
-  				'Georgia',
-  				'serif'
+  				'Bricolage Grotesque',
+  				'Trebuchet MS',
+  				'sans-serif'
   			],
   			serif: [
-  				'Libre Caslon Text',
-  				'ui-serif',
-  				'Georgia',
-  				'Cambria',
-  				'Times New Roman',
-  				'Times',
-  				'serif'
+  				'Lexend',
+  				'ui-sans-serif',
+  				'sans-serif'
   			],
   			mono: [
   				'Roboto Mono',

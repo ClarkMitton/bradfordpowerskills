@@ -11,6 +11,7 @@ import { RotatingInsight } from "@/components/RotatingInsight";
 import { useSessionAnalysis } from "@/hooks/useSessionAnalysis";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Home } from "lucide-react";
+import { Lockup } from "@/components/brand/Wordmark";
 import type { ComparisonData } from "@/components/SessionCompare";
 
 const getStepsForMode = (mode: string | null) => {
@@ -173,27 +174,22 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
-        <div className="container max-w-4xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-lg">PE</span>
-              </div>
-              <div>
-                <h1 className="font-heading font-semibold text-foreground text-lg">PowerED</h1>
-                <p className="text-xs text-muted-foreground">Teaching Feedback</p>
-              </div>
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <div className="container max-w-5xl mx-auto px-4 py-4">
+          <div className={`flex items-center justify-between ${state.step > 0 ? "mb-4" : ""}`}>
+            <button type="button" onClick={handleReset} className="rounded-lg" aria-label="PowerED home">
+              <Lockup />
+            </button>
+            <div className="flex items-center gap-6 text-sm text-muted-foreground">
+              <span className="hidden font-medium text-foreground underline underline-offset-4 sm:inline">The Front Door</span>
+              <span>Bradford College</span>
             </div>
-            {state.step > 0 && (
-              <span className="text-sm text-muted-foreground">Bradford College</span>
-            )}
           </div>
           {state.step > 0 && <StepIndicator steps={steps} currentStep={state.step} />}
         </div>
       </header>
 
-      <main className="container max-w-4xl mx-auto px-4 py-8">
+      <main className="container max-w-5xl mx-auto px-4 py-8">
         {state.step > 0 && !state.isTranscribing && (
           <div className="flex gap-2 mb-6">
             <Button variant="outline" size="sm" onClick={goBack}>
@@ -209,11 +205,13 @@ const Index = () => {
         {renderStep()}
       </main>
 
-      <footer className="border-t border-border bg-muted/30 mt-auto rounded-t-3xl">
-        <div className="container max-w-4xl mx-auto px-4 py-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <p>© {new Date().getFullYear()} PowerED by Bradford College</p>
-            <p>Your personal teaching coach</p>
+      <footer className="mt-12 border-t border-border">
+        <div className="container max-w-5xl mx-auto px-4 py-6">
+          <div className="flex flex-col items-start justify-between gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center">
+            <p>
+              Part of <strong className="text-foreground underline underline-offset-2">Bradford ThreadWorks</strong> · Learning, Development &amp; Innovation, Bradford College
+            </p>
+            <p>© {new Date().getFullYear()} PowerED</p>
           </div>
         </div>
       </footer>

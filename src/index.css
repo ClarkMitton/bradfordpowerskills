@@ -1,93 +1,85 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap');
-@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Lexend:wght@400;500;600&family=Reenie+Beanie&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
-    /* Bradford College brand palette */
-    --background: 220 20% 97%;
-    --foreground: 220 25% 12%;
+    :root {
+    /* PowerED brand: paper-cut and pencil. See brand kit. */
+    --background: 38 58% 96%;          /* paper #FBF7F0 */
+    --foreground: 255 46% 22%;         /* ink plum #2B1E52 */
 
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 12%;
+    --card-foreground: 255 46% 22%;
 
-    --popover: 220 15% 92%;
-    --popover-foreground: 220 25% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 255 46% 22%;
 
-    /* Bradford magenta primary */
-    --primary: 338 82% 44%;
+    --primary: 252 61% 53%;            /* violet #5B3FD1 */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 338 75% 38%;
+    --primary-hover: 251 61% 40%;      /* deep violet #3E27A3 */
 
-    /* Dark navy secondary */
-    --secondary: 220 30% 20%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 256 100% 96%;         /* lilac tint #EFE9FF */
+    --secondary-foreground: 251 61% 40%;
 
-    /* Muted tones */
-    --muted: 220 15% 70%;
-    --muted-foreground: 220 20% 35%;
+    --muted: 252 84% 87%;              /* lilac mid #CFC4FA */
+    --muted-foreground: 255 20% 39%;   /* quiet plum #5A5078 */
 
-    /* Teal accent */
-    --accent: 174 60% 92%;
-    --accent-foreground: 174 65% 32%;
-    --accent-soft: 174 40% 94%;
+    --accent: 24 100% 93%;             /* peach tint #FFE9DA */
+    --accent-foreground: 24 70% 28%;   /* #7A3F14 */
+    --accent-soft: 38 100% 96%;        /* cream #FFF8EA */
 
-    /* Status colors */
-    --destructive: 0 72% 50%;
-    --destructive-foreground: 0 85% 97%;
-    --success: 164 55% 38%;
+    --destructive: 17 85% 36%;         /* warm rust, never red */
+    --destructive-foreground: 0 0% 100%;
+    --success: 154 59% 30%;            /* tick green #1F7A52 */
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
+    --warning: 48 100% 62%;            /* highlighter #FFD93D */
+    --warning-foreground: 255 46% 22%;
 
-    --border: 220 15% 88%;
-    --input: 220 15% 88%;
-    --ring: 338 82% 44%;
+    --border: 256 62% 92%;             /* #E4DDF7 */
+    --input: 252 40% 70%;
+    --ring: 252 61% 53%;
 
-    --radius: 1.25rem;
+    --radius: 1rem;
 
-    /* Highlight for names in transcript */
-    --highlight: 338 60% 80%;
-    --highlight-hover: 338 60% 70%;
+    --highlight: 48 100% 62%;
+    --highlight-hover: 48 100% 55%;
 
-    /* Step indicator colors */
-    --step-complete: 164 55% 38%;
-    --step-active: 338 82% 44%;
-    --step-pending: 220 15% 85%;
+    --step-complete: 154 59% 30%;
+    --step-active: 252 61% 53%;
+    --step-pending: 256 100% 96%;
 
-    /* Shadows */
-    --shadow-sm: 0 2px 8px 0px hsl(220 30% 20% / 0.06);
-    --shadow-md: 0 4px 16px 0px hsl(220 30% 20% / 0.08);
-    --shadow-lg: 0 8px 24px 0px hsl(220 30% 20% / 0.1);
-    --shadow-glow: 0 0 24px hsl(338 82% 44% / 0.2);
+    /* Hard offset paper shadows */
+    --paper-shadow: 252 84% 87%;
+    --paper-shadow-deep: 251 61% 40%;
+    --shadow-sm: 2px 3px 0 0 hsl(252 84% 87%);
+    --shadow-md: 5px 6px 0 0 hsl(252 84% 87%);
+    --shadow-lg: 7px 8px 0 0 hsl(252 84% 87%);
+    --shadow-glow: 3px 4px 0 0 hsl(251 61% 40%);
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 25% 12%;
-    --sidebar-primary: 338 82% 44%;
+    --sidebar-foreground: 255 46% 22%;
+    --sidebar-primary: 252 61% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 174 65% 32%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 220 15% 88%;
-    --sidebar-ring: 338 82% 44%;
-    --chart-1: 338 82% 44%;
-    --chart-2: 174 60% 45%;
-    --chart-3: 220 30% 20%;
-    --chart-4: 38 92% 50%;
-    --chart-5: 280 50% 50%;
+    --sidebar-accent: 256 100% 96%;
+    --sidebar-accent-foreground: 251 61% 40%;
+    --sidebar-border: 256 62% 92%;
+    --sidebar-ring: 252 61% 53%;
+    --chart-1: 252 61% 53%;
+    --chart-2: 202 84% 76%;
+    --chart-3: 21 100% 77%;
+    --chart-4: 48 100% 62%;
+    --chart-5: 154 59% 30%;
     --sidebar: 0 0% 100%;
-    --font-sans: 'Roboto', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-    --font-serif: 'Libre Caslon Text', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-    --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-    --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-    --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-    --shadow: 0 2px 8px 0px hsl(220 30% 20% / 0.08);
-    --shadow-xl: 0 12px 32px 0px hsl(220 30% 20% / 0.12);
-    --shadow-2xl: 0 16px 48px 0px hsl(220 30% 20% / 0.16);
+    --font-sans: 'Lexend', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+    --font-serif: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --shadow-2xs: 1px 2px 0 0 hsl(252 84% 87%);
+    --shadow-xs: 1px 2px 0 0 hsl(252 84% 87%);
+    --shadow: 3px 4px 0 0 hsl(252 84% 87%);
+    --shadow-xl: 8px 9px 0 0 hsl(252 84% 87%);
+    --shadow-2xl: 10px 11px 0 0 hsl(252 84% 87%);
     --tracking-normal: 0em;
     --spacing: 0.25rem;
   }
@@ -164,11 +156,17 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    line-height: 1.6;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading font-semibold tracking-tight;
+    @apply font-heading font-extrabold;
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 3px solid hsl(var(--primary));
+    outline-offset: 2px;
   }
 }
 
@@ -194,7 +192,7 @@
   }
 
   .card-elevated {
-    @apply bg-card rounded-3xl border border-border shadow-md transition-all duration-300 hover:shadow-lg;
+    @apply bg-card rounded-2xl shadow-md;
   }
 
   .btn-primary {
@@ -248,6 +246,29 @@
 
   .evidence-text .quote-text {
     @apply not-italic border-l-2 border-primary/30 pl-2 ml-1;
+  }
+}
+
+@layer components {
+  /* Highlighter stroke behind a key word. One per view. */
+  .hl {
+    background: linear-gradient(transparent 56%, hsl(var(--highlight)) 56%, hsl(var(--highlight)) 92%, transparent 92%);
+    padding: 0 0.12em;
+    color: hsl(var(--foreground));
+  }
+  /* The margin pen: short notes only, 26px or larger */
+  .pen {
+    font-family: 'Reenie Beanie', 'Segoe Print', cursive;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+  .art > svg { display: block; width: 100%; height: auto; }
+  .btn-paper {
+    box-shadow: 4px 5px 0 hsl(var(--primary-hover));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .section-fade-in, .animate-fade-in, .pulse-recording { animation: none !important; opacity: 1 !important; }
   }
 }
 

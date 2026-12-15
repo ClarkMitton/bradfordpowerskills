@@ -24,46 +24,46 @@ const SECTIONS: Section[] = [
     key: "embedding",
     icon: "🔒",
     title: "Becoming Part of Your Practice",
-    color: "text-emerald-700",
-    borderColor: "border-emerald-500/30",
-    bgColor: "bg-emerald-500/5",
-    iconBg: "bg-emerald-500/10",
+    color: "text-success",
+    borderColor: "border-success/30",
+    bgColor: "bg-success/5",
+    iconBg: "bg-success/10",
   },
   {
     key: "growth",
     icon: "↑",
     title: "New Growth Since Your Last Session",
-    color: "text-blue-700",
-    borderColor: "border-blue-500/30",
-    bgColor: "bg-blue-500/5",
-    iconBg: "bg-blue-500/10",
+    color: "text-primary",
+    borderColor: "border-primary/30",
+    bgColor: "bg-primary/5",
+    iconBg: "bg-primary/10",
   },
   {
     key: "resolved",
     icon: "✓",
     title: "Patterns That Appear to Have Shifted",
-    color: "text-purple-700",
-    borderColor: "border-purple-500/30",
-    bgColor: "bg-purple-500/5",
-    iconBg: "bg-purple-500/10",
+    color: "text-primary",
+    borderColor: "border-primary/30",
+    bgColor: "bg-primary/5",
+    iconBg: "bg-primary/10",
   },
   {
     key: "persistent",
     icon: "🔄",
     title: "Your Continued Development Focus",
-    color: "text-amber-700",
-    borderColor: "border-amber-500/30",
-    bgColor: "bg-amber-500/5",
-    iconBg: "bg-amber-500/10",
+    color: "text-accent-foreground",
+    borderColor: "border-accent-foreground/30",
+    bgColor: "bg-accent-foreground/5",
+    iconBg: "bg-accent-foreground/10",
   },
   {
     key: "standardEnglishTrajectory",
     icon: "📖",
     title: "Standard English Trajectory",
-    color: "text-indigo-700",
-    borderColor: "border-indigo-500/30",
-    bgColor: "bg-indigo-500/5",
-    iconBg: "bg-indigo-500/10",
+    color: "text-primary",
+    borderColor: "border-primary/30",
+    bgColor: "bg-primary/5",
+    iconBg: "bg-primary/10",
   },
 ];
 
@@ -95,14 +95,14 @@ function ITTECFTable({ evidence }: { evidence: ITTECFEvidence[] }) {
                 <td className="py-2.5 pr-4 text-foreground">{row.title}</td>
                 <td className="py-2.5 px-3 text-center">
                   {row.sessionA ? (
-                    <span className="text-emerald-600 font-bold">✓</span>
+                    <span className="text-success font-bold">✓</span>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
                 </td>
                 <td className="py-2.5 px-3 text-center">
                   {row.sessionB ? (
-                    <span className="text-emerald-600 font-bold">✓</span>
+                    <span className="text-success font-bold">✓</span>
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
@@ -224,7 +224,7 @@ ${containerRef.current.innerHTML}
       </div>
 
       {/* Session MVP side-by-side intro */}
-      <div className="card-elevated p-6 bg-gradient-to-r from-primary/5 via-background to-accent/5 border-primary/20">
+      <div className="card-elevated p-6 bg-secondary border-primary/20">
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide text-center mb-4">
           Your sessions at a glance
         </p>
@@ -300,7 +300,7 @@ ${containerRef.current.innerHTML}
       )}
 
       {/* Closing line */}
-      <div className="bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 rounded-xl p-6 text-center space-y-2">
+      <div className="bg-secondary rounded-xl p-6 text-center space-y-2">
         <p className="text-foreground font-medium text-lg">
           Remember: progress in teaching is rarely linear. Every session is data.
         </p>

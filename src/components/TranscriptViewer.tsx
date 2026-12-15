@@ -76,7 +76,7 @@ const buildHighlightMap = (feedback: FeedbackData): HighlightMatch[] => {
         quote,
         category: cat.name,
         type: "growth",
-        color: "bg-amber-500/20 border-amber-500/40",
+        color: "bg-accent-foreground/20 border-accent-foreground/40",
       });
     });
   });
@@ -100,7 +100,7 @@ const buildHighlightMap = (feedback: FeedbackData): HighlightMatch[] => {
           quote,
           category: phase.phase,
           type: "growth",
-          color: "bg-amber-500/20 border-amber-500/40",
+          color: "bg-accent-foreground/20 border-accent-foreground/40",
         });
       });
     });
@@ -214,7 +214,7 @@ export function TranscriptViewer({ transcript, feedback, isOpen, onClose }: Tran
   
   const legendItems = [
     { type: "strength" as const, label: "Strength", color: "bg-success/30 border-success/50", icon: "✓" },
-    { type: "growth" as const, label: "Growth Area", color: "bg-amber-500/30 border-amber-500/50", icon: "→" },
+    { type: "growth" as const, label: "Growth Area", color: "bg-accent-foreground/30 border-accent-foreground/50", icon: "→" },
     { type: "phase" as const, label: "Lesson Phase", color: "bg-primary/30 border-primary/50", icon: "◆" },
   ];
   

@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Art } from "@/components/brand/Art";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -10,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Mic, Square, Upload, Play, Pause, Trash2, Download, Zap } from "lucide-react";
+import { Mic, Square, Upload, Play, Pause, Trash2, Download, Zap, ClipboardPaste, ArrowLeft, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const FEEDBACK_CATEGORIES = [
@@ -33,6 +35,10 @@ const LEARNER_LEVELS = [
   { value: "adult", label: "Adult Learners" },
 ];
 
+const MAX_RECORDING_SECONDS = 15 * 60;
+const MIN_TRANSCRIPT_CHARS = 300;
+const MAX_TRANSCRIPT_CHARS = 60000;
+
 export interface SessionDetails {
   learnerLevel: string;
   subject: string;
@@ -44,15 +50,19 @@ interface AudioRecorderProps {
   onTranscriptSubmit?: (transcript: string, sessionDetails: SessionDetails) => void;
 }
 
-export function AudioRecorder({ onFastFeedback }: AudioRecorderProps) {
+export function AudioRecorder({ onFastFeedback, onTranscriptSubmit }: AudioRecorderProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string>("");
   const [isPlaying, setIsPlaying] = useState(false);
-  
-  
+
+  // Input mode and recording notice
+  const [inputMode, setInputMode] = useState<"audio" | "paste">("audio");
+  const [pastedTranscript, setPastedTranscript] = useState("");
+  const [acknowledged, setAcknowledged] = useState(false);
+
   // Session details
   const [learnerLevel, setLearnerLevel] = useState<string>("");
   const [subject, setSubject] = useState<string>("");
@@ -100,7 +110,21 @@ export function AudioRecorder({ onFastFeedback }: AudioRecorderProps) {
       setRecordingTime(0);
 
       timerRef.current = setInterval(() => {
-        setRecordingTime((prev) => prev + 1);
+        setRecordingTime((prev) => {
+          const next = prev + 1;
+          if (next >= MAX_RECORDING_SECONDS) {
+            if (timerRef.current) clearInterval(timerRef.current);
+            if (mediaRecorderRef.current?.state === "recording") {
+              mediaRecorderRef.current.stop();
+            }
+            setIsRecording(false);
+            toast({
+              title: "Recording stopped at 15 minutes",
+              description: "Recordings are limited to 15 minutes.",
+            });
+          }
+          return next;
+        });
       }, 1000);
     } catch (error) {
       toast({
@@ -215,107 +239,8 @@ export function AudioRecorder({ onFastFeedback }: AudioRecorderProps) {
 
 
 
-  return (
-    <div className="section-fade-in space-y-6">
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl font-heading font-semibold text-foreground">
-          Record or Upload Your Session
-        </h2>
-        <p className="text-muted-foreground">
-          Record a live session or upload a pre-recorded audio file (8-12 minutes recommended)
-        </p>
-      </div>
-
-      {!audioBlob ? (
-        <div className="card-elevated p-8 space-y-6">
-          {/* Recording Section */}
-          <div className="flex flex-col items-center space-y-4">
-            {isRecording ? (
-              <>
-                <div className="relative">
-                  <div className="w-24 h-24 rounded-full bg-destructive/10 flex items-center justify-center">
-                    <div className="w-20 h-20 rounded-full bg-destructive/20 flex items-center justify-center pulse-recording">
-                      <Mic className="w-10 h-10 text-destructive" />
-                    </div>
-                  </div>
-                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-destructive text-destructive-foreground text-sm font-mono px-3 py-1 rounded-full">
-                    {formatTime(recordingTime)}
-                  </div>
-                </div>
-                <Button
-                  onClick={stopRecording}
-                  variant="destructive"
-                  size="lg"
-                  className="mt-6"
-                >
-                  <Square className="w-5 h-5" />
-                  Stop Recording
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button onClick={startRecording} size="xl" className="group">
-                  <Mic className="w-6 h-6" />
-                  Start Recording
-                </Button>
-                <div className="flex items-center gap-4 w-full max-w-xs">
-                  <div className="flex-1 h-px bg-border" />
-                  <span className="text-sm text-muted-foreground">or</span>
-                  <div className="flex-1 h-px bg-border" />
-                </div>
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  accept="audio/*"
-                  className="hidden"
-                />
-                <Button
-                  onClick={() => fileInputRef.current?.click()}
-                  variant="outline"
-                  size="lg"
-                >
-                  <Upload className="w-5 h-5" />
-                  Upload Audio File
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="card-elevated p-8 space-y-6">
-          {/* Audio Preview */}
-          <div className="flex flex-col items-center space-y-4">
-            <div className="w-full max-w-md bg-secondary rounded-lg p-4 space-y-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  onClick={togglePlayback}
-                  variant="outline"
-                  size="icon"
-                  className="flex-shrink-0"
-                >
-                  {isPlaying ? (
-                    <Pause className="w-5 h-5" />
-                  ) : (
-                    <Play className="w-5 h-5" />
-                  )}
-                </Button>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-foreground truncate">{fileName}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Ready for feedback
-                  </p>
-                </div>
-              </div>
-              <audio
-                ref={audioRef}
-                src={audioUrl || undefined}
-                onEnded={() => setIsPlaying(false)}
-                className="hidden"
-              />
-            </div>
-
-            {/* Session Details Form */}
+  const renderDetailsForm = () => (
+    <>
             <div className="w-full max-w-md space-y-5 pt-4 border-t border-border">
               <h3 className="font-semibold text-foreground text-center">Session Details (Optional)</h3>
               
@@ -391,6 +316,217 @@ export function AudioRecorder({ onFastFeedback }: AudioRecorderProps) {
                 </div>
               </div>
             </div>
+    </>
+  );
+
+  const renderRecordingNotice = () => (
+    <div className="relative w-full rounded-2xl bg-accent-soft p-6 pt-8 text-left shadow-lg sm:grid sm:grid-cols-[110px_1fr] sm:gap-6">
+      <div aria-hidden="true" className="absolute -top-3 left-10 h-7 w-28 -rotate-3 rounded-sm bg-[#FFD93D]/90" />
+      <Art name="stopwatch" className="mb-4 w-24 sm:mb-0" />
+      <div className="space-y-3">
+        <h3 className="text-2xl">{inputMode === "paste" ? "Before you paste" : "Before you record"}</h3>
+        <ul className="space-y-2 text-base">
+          {(inputMode === "paste"
+            ? [
+                "Only paste a transcript of a session your learners knew was being recorded.",
+                "Your transcript is analysed to create your report and is not saved.",
+              ]
+            : [
+                "Make sure your learners know this session is being recorded, for up to 15 minutes, to give you teaching feedback.",
+                "Your recording is turned into text by Microsoft Azure (UK) and isn't kept. Only the text is analysed to create your report.",
+              ]
+          )
+            .concat(["Don't include learners' full names, or any safeguarding or personal information, in what you share."])
+            .map((t) => (
+              <li key={t} className="flex gap-2.5">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="mt-1 shrink-0">
+                  <path d="M4 13L10 19L21 5" fill="none" stroke="#1F7A52" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>{t}</span>
+              </li>
+            ))}
+        </ul>
+        <div className="flex items-start gap-3 border-t-2 border-dashed border-[#E6D9B8] pt-4">
+          <Checkbox
+            id="recording-ack"
+            checked={acknowledged}
+            onCheckedChange={(v) => setAcknowledged(v === true)}
+            className="mt-0.5 h-6 w-6 rounded-md"
+          />
+          <label htmlFor="recording-ack" className="cursor-pointer text-base font-medium leading-snug">
+            {inputMode === "paste"
+              ? "My learners knew this session was being recorded, and I'm following my setting's policy."
+              : "My learners know this session is being recorded, and I'm following my setting's policy."}
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+
+  const handleSubmitTranscript = () => {
+    const text = pastedTranscript.trim();
+    if (acknowledged && text.length >= MIN_TRANSCRIPT_CHARS && onTranscriptSubmit) {
+      onTranscriptSubmit(text, getSessionDetails());
+    }
+  };
+
+  const transcriptLength = pastedTranscript.trim().length;
+  const transcriptTooShort = transcriptLength < MIN_TRANSCRIPT_CHARS;
+
+  return (
+    <div className="section-fade-in space-y-6">
+      <div className="space-y-3">
+        <h2 className="text-4xl sm:text-5xl">
+          {inputMode === "paste" ? (
+            <>Paste your <span className="hl">transcript</span></>
+          ) : (
+            <>Record or upload <span className="hl">your session</span></>
+          )}
+        </h2>
+        <p className="max-w-xl text-lg">
+          {inputMode === "paste"
+            ? "Already have a transcript? Paste it in below"
+            : "Record a live session (up to 15 minutes), upload an audio file, or paste a transcript"}
+        </p>
+      </div>
+
+      {inputMode === "paste" ? (
+        <div className="card-elevated p-8 space-y-6">
+          <div className="flex flex-col items-center space-y-5">
+            {renderRecordingNotice()}
+            <div className="w-full max-w-md space-y-2">
+              <Label htmlFor="pasted-transcript">Transcript</Label>
+              <Textarea
+                id="pasted-transcript"
+                value={pastedTranscript}
+                onChange={(e) => setPastedTranscript(e.target.value.slice(0, MAX_TRANSCRIPT_CHARS))}
+                placeholder="Paste your transcript here. Timestamps are helpful but optional."
+                className="min-h-[220px]"
+              />
+              <p className="text-xs text-muted-foreground">
+                {transcriptLength === 0
+                  ? `Paste at least ${MIN_TRANSCRIPT_CHARS} characters.`
+                  : transcriptTooShort
+                  ? `A little more needed — ${MIN_TRANSCRIPT_CHARS - transcriptLength} more characters.`
+                  : `${transcriptLength.toLocaleString()} characters`}
+              </p>
+            </div>
+            {renderDetailsForm()}
+            <div className="flex flex-wrap gap-3 justify-center pt-2">
+              <Button onClick={() => { setInputMode("audio"); setPastedTranscript(""); }} variant="outline">
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </Button>
+              <Button
+                onClick={handleSubmitTranscript}
+                variant="default"
+                disabled={!acknowledged || transcriptTooShort}
+              >
+                <Zap className="w-4 h-4" />
+                Get Fast Feedback
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : !audioBlob ? (
+        <div className="card-elevated p-8 space-y-6">
+          {/* Recording Section */}
+          <div className="flex flex-col items-center space-y-4">
+            {!isRecording && renderRecordingNotice()}
+            {isRecording ? (
+              <>
+                <div className="relative">
+                  <div className="w-24 h-24 rounded-full bg-destructive/10 flex items-center justify-center">
+                    <div className="w-20 h-20 rounded-full bg-destructive/20 flex items-center justify-center pulse-recording">
+                      <Mic className="w-10 h-10 text-destructive" />
+                    </div>
+                  </div>
+                  <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-destructive text-destructive-foreground text-sm font-mono px-3 py-1 rounded-full">
+                    {formatTime(recordingTime)} / {formatTime(MAX_RECORDING_SECONDS)}
+                  </div>
+                </div>
+                <Button
+                  onClick={stopRecording}
+                  size="lg"
+                  className="mt-6 bg-foreground hover:bg-foreground/90"
+                >
+                  <Square className="w-5 h-5" />
+                  Stop Recording
+                </Button>
+              </>
+            ) : (
+              <>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                  accept="audio/*"
+                  className="hidden"
+                />
+                <div className="grid w-full gap-6 sm:grid-cols-3">
+                  {[
+                    { art: "mic" as const, w: "w-20", t: "Record", d: "Record in the room. It stops by itself at 15 minutes.", cta: "Start recording", primary: true, icon: Mic, on: startRecording },
+                    { art: "cassette" as const, w: "w-28", t: "Upload audio", d: "MP3, WAV, M4A, WebM or OGG. The file isn't kept once it's turned into text.", cta: "Upload audio file", primary: false, icon: Upload, on: () => fileInputRef.current?.click() },
+                    { art: "clipboard" as const, w: "w-20", t: "Paste a transcript", d: "Already have the words? Paste them in. Timestamps help but aren't needed.", cta: "Paste a transcript", primary: false, icon: ClipboardPaste, on: () => setInputMode("paste") },
+                  ].map((o) => (
+                    <div key={o.t} className="flex flex-col items-start gap-3 rounded-2xl bg-card p-5 shadow-lg">
+                      <div className="flex h-28 items-end">
+                        <Art name={o.art} className={o.w} />
+                      </div>
+                      <h3 className="text-xl">{o.t}</h3>
+                      <p className="min-h-[4.5rem] text-sm text-muted-foreground">{o.d}</p>
+                      <Button
+                        onClick={o.on}
+                        variant={o.primary ? "default" : "outline"}
+                        disabled={!acknowledged}
+                      >
+                        <o.icon className="w-4 h-4" />
+                        {o.cta}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                {!acknowledged && (
+                  <p className="pen text-3xl text-primary">tick the box above to get started</p>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="card-elevated p-8 space-y-6">
+          {/* Audio Preview */}
+          <div className="flex flex-col items-center space-y-4">
+            <div className="w-full max-w-md bg-secondary rounded-lg p-4 space-y-4">
+              <div className="flex items-center gap-3">
+                <Button
+                  onClick={togglePlayback}
+                  variant="outline"
+                  size="icon"
+                  className="flex-shrink-0"
+                >
+                  {isPlaying ? (
+                    <Pause className="w-5 h-5" />
+                  ) : (
+                    <Play className="w-5 h-5" />
+                  )}
+                </Button>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-foreground truncate">{fileName}</p>
+                  <p className="text-sm text-muted-foreground">
+                    Ready for feedback
+                  </p>
+                </div>
+              </div>
+              <audio
+                ref={audioRef}
+                src={audioUrl || undefined}
+                onEnded={() => setIsPlaying(false)}
+                className="hidden"
+              />
+            </div>
+
+            {renderDetailsForm()}
 
             <div className="flex flex-wrap gap-3 justify-center pt-4">
               <Button onClick={clearAudio} variant="outline">
@@ -401,7 +537,7 @@ export function AudioRecorder({ onFastFeedback }: AudioRecorderProps) {
                 <Download className="w-4 h-4" />
                 Save to Desktop
               </Button>
-              <Button onClick={handleFastFeedback} variant="success">
+              <Button onClick={handleFastFeedback} variant="default">
                 <Zap className="w-4 h-4" />
                 Get Fast Feedback
               </Button>
@@ -411,9 +547,9 @@ export function AudioRecorder({ onFastFeedback }: AudioRecorderProps) {
       )}
 
       {/* Tips */}
-      <div className="bg-muted rounded-3xl p-4">
-        <h3 className="font-semibold text-foreground mb-2">Recording Tips</h3>
-        <ul className="text-sm text-muted-foreground space-y-1">
+      <div className="rounded-2xl bg-secondary p-5">
+        <h3 className="mb-2 text-lg">Recording tips</h3>
+        <ul className="space-y-1 text-sm">
           <li>• Ensure a quiet environment for best transcription quality</li>
           <li>• Sessions of 8-12 minutes work best for detailed feedback</li>
           <li>• Speak clearly and at a natural pace</li>

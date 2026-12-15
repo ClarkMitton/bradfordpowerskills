@@ -162,9 +162,9 @@ const progressionStageLabels: Record<string, string> = {
 };
 
 const progressionStageColors: Record<string, string> = {
-  developing: "bg-amber-500/20 text-amber-700 border-amber-500/40",
-  establishing: "bg-blue-500/20 text-blue-700 border-blue-500/40",
-  embedding: "bg-emerald-500/20 text-emerald-700 border-emerald-500/40",
+  developing: "bg-accent-foreground/20 text-accent-foreground border-accent-foreground/40",
+  establishing: "bg-primary/20 text-primary border-primary/40",
+  embedding: "bg-success/20 text-success border-success/40",
 };
 
 // Helper to highlight quotes in text (non-pedagogical formatting)
@@ -373,7 +373,7 @@ export const FeedbackReport = forwardRef<HTMLDivElement, FeedbackReportProps>(({
             key={i}
             className={cn(
               "w-5 h-5",
-              i <= count ? "text-yellow-500" : "text-muted-foreground/30"
+              i <= count ? "text-[#F5B800]" : "text-muted-foreground/30"
             )}
             fill={i <= count ? "currentColor" : "none"}
           />
@@ -509,7 +509,6 @@ ${containerRef.current.innerHTML}
       <div ref={ref} className="section-fade-in flex flex-col items-center justify-center py-16 space-y-6">
         <div className="relative">
           <Loader2 className="w-16 h-16 text-primary animate-spin" />
-          <Sparkles className="w-6 h-6 text-yellow-500 absolute -top-1 -right-1 animate-pulse" />
         </div>
         <div className="text-center space-y-3">
           <h3 className="text-2xl font-heading font-semibold text-foreground">
@@ -560,11 +559,10 @@ ${containerRef.current.innerHTML}
       {/* Celebration Header */}
       <div className="text-center space-y-4 py-4">
         <div className="inline-flex items-center gap-2 text-success bg-success/10 px-4 py-2 rounded-full">
-          <Sparkles className="w-5 h-5" />
-          <span className="font-medium">Analysis Complete!</span>
+          <span className="font-medium">Your feedback is ready</span>
         </div>
         <h2 className="text-3xl font-heading font-semibold text-foreground">
-          Great Work Reflecting on Your Practice
+          Here is your <span className="hl">feedback</span>
         </h2>
         <p className="text-muted-foreground max-w-lg mx-auto">
           Here's your personalised feedback with specific moments from your session
@@ -573,26 +571,26 @@ ${containerRef.current.innerHTML}
 
       {/* Session MVP - The Star Moment */}
       {feedback.sessionMvp && (
-        <div className="card-elevated p-6 bg-gradient-to-r from-yellow-500/10 via-amber-500/10 to-yellow-500/10 border-2 border-yellow-500/30 relative overflow-hidden">
+        <div className="card-elevated p-6 bg-secondary border-2 border-accent-foreground/30 relative overflow-hidden">
           <div className="absolute top-3 right-3 flex gap-1">
-            <Star className="w-5 h-5 text-yellow-500" fill="currentColor" />
-            <Star className="w-6 h-6 text-yellow-500" fill="currentColor" />
-            <Star className="w-5 h-5 text-yellow-500" fill="currentColor" />
+            <Star className="w-5 h-5 text-[#F5B800]" fill="currentColor" />
+            <Star className="w-6 h-6 text-[#F5B800]" fill="currentColor" />
+            <Star className="w-5 h-5 text-[#F5B800]" fill="currentColor" />
           </div>
           <details className="group">
             <summary className="flex items-center gap-4 cursor-pointer list-none">
-              <div className="w-14 h-14 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
-                <Trophy className="w-7 h-7 text-yellow-600" />
+              <div className="w-14 h-14 rounded-full bg-accent-foreground/20 flex items-center justify-center flex-shrink-0">
+                <Trophy className="w-7 h-7 text-accent-foreground" />
               </div>
               <div className="flex-1">
-                <h3 className="text-lg font-bold text-yellow-700 flex items-center gap-2">
+                <h3 className="text-lg font-bold text-accent-foreground flex items-center gap-2">
                   â­ Session MVP Moment â­
                 </h3>
-                <p className="text-sm text-yellow-600/80 font-medium">{feedback.sessionMvp.pedagogyHighlight}</p>
+                <p className="text-sm text-accent-foreground/80 font-medium">{feedback.sessionMvp.pedagogyHighlight}</p>
               </div>
-              <ChevronDown className="w-5 h-5 text-yellow-600 group-open:rotate-180 transition-transform" />
+              <ChevronDown className="w-5 h-5 text-accent-foreground group-open:rotate-180 transition-transform" />
             </summary>
-            <div className="mt-4 pt-4 border-t border-yellow-500/20">
+            <div className="mt-4 pt-4 border-t border-accent-foreground/20">
               <p className="text-foreground leading-relaxed text-lg">
                 {renderWithTooltips(feedback.sessionMvp.moment)}
               </p>
@@ -602,17 +600,17 @@ ${containerRef.current.innerHTML}
       )}
 
       {/* Overall Summary - Warm Card */}
-      <div className="card-elevated p-8 bg-gradient-to-br from-primary/5 via-background to-accent/5 border-primary/20">
+      <div className="card-elevated p-8 bg-secondary border-primary/20">
         {/* Ofsted Grade Badge - staff only */}
         {userRole !== "trainee" && feedback.ofstedGrade && (
           <div className="flex items-center justify-center mb-6">
             <div className={cn(
               "px-5 py-2.5 rounded-full text-base font-bold border-2",
-              feedback.ofstedGrade.grade === "exceptional" && "bg-emerald-500/20 text-emerald-700 border-emerald-500/40",
-              feedback.ofstedGrade.grade === "strong_standard" && "bg-blue-500/20 text-blue-700 border-blue-500/40",
-              feedback.ofstedGrade.grade === "expected_standard" && "bg-amber-500/20 text-amber-700 border-amber-500/40",
-              feedback.ofstedGrade.grade === "needs_attention" && "bg-orange-500/20 text-orange-700 border-orange-500/40",
-              feedback.ofstedGrade.grade === "urgent_improvement" && "bg-red-500/20 text-red-700 border-red-500/40"
+              feedback.ofstedGrade.grade === "exceptional" && "bg-success/20 text-success border-success/40",
+              feedback.ofstedGrade.grade === "strong_standard" && "bg-primary/20 text-primary border-primary/40",
+              feedback.ofstedGrade.grade === "expected_standard" && "bg-accent-foreground/20 text-accent-foreground border-accent-foreground/40",
+              feedback.ofstedGrade.grade === "needs_attention" && "bg-accent-foreground/20 text-accent-foreground border-accent-foreground/40",
+              feedback.ofstedGrade.grade === "urgent_improvement" && "bg-destructive/20 text-destructive border-destructive/40"
             )}>
               {feedback.ofstedGrade.grade === "exceptional" && "âœ¨ Exceptional"}
               {feedback.ofstedGrade.grade === "strong_standard" && "â­ Strong Standard"}
@@ -631,10 +629,10 @@ ${containerRef.current.innerHTML}
             </div>
             <p className="text-foreground">{feedback.topStrength}</p>
           </div>
-          <div className="p-5 bg-amber-500/10 rounded-xl border border-amber-500/20">
+          <div className="p-5 bg-accent-foreground/10 rounded-xl border border-accent-foreground/20">
             <div className="flex items-center gap-2 mb-2">
-              <TrendingUp className="w-5 h-5 text-amber-600" />
-              <p className="text-sm font-semibold text-amber-600">Priority Growth Area</p>
+              <TrendingUp className="w-5 h-5 text-accent-foreground" />
+              <p className="text-sm font-semibold text-accent-foreground">Priority Growth Area</p>
             </div>
             <p className="text-foreground">{feedback.priorityGrowthArea}</p>
           </div>
@@ -643,7 +641,7 @@ ${containerRef.current.innerHTML}
 
       {/* Category Analysis */}
       <div className="card-elevated overflow-hidden">
-        <div className="p-5 bg-gradient-to-r from-primary/10 to-primary/5 border-b border-border">
+        <div className="p-5 bg-secondary border-b border-border">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
               <Star className="w-5 h-5 text-primary" />
@@ -733,8 +731,8 @@ ${containerRef.current.innerHTML}
                   </div>
 
                   {/* To Make It Even Stronger */}
-                  <div className="p-4 bg-amber-500/5 rounded-xl border border-amber-500/15">
-                    <h4 className="text-sm font-semibold text-amber-600 mb-3 flex items-center gap-2">
+                  <div className="p-4 bg-accent-foreground/5 rounded-xl border border-accent-foreground/15">
+                    <h4 className="text-sm font-semibold text-accent-foreground mb-3 flex items-center gap-2">
                       <span className="text-base">→</span> To Make It Even Stronger
                     </h4>
                     <p className="text-foreground leading-relaxed mb-3">
@@ -742,17 +740,17 @@ ${containerRef.current.innerHTML}
                     </p>
                     {/* Want an example? button */}
                     {(category.toMakeStrongerExamples && category.toMakeStrongerExamples.length > 0) || (category.areasForDevelopment && category.areasForDevelopment.length > 0) ? (
-                      <details className="mt-3 border-t border-amber-500/10 pt-3 group">
-                        <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-amber-600 hover:text-amber-500 transition-colors">
+                      <details className="mt-3 border-t border-accent-foreground/10 pt-3 group">
+                        <summary className="flex items-center gap-2 cursor-pointer text-sm font-medium text-accent-foreground hover:text-accent-foreground transition-colors">
                           <MessageSquareQuote className="w-4 h-4" />
                           Want an example?
                           <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform ml-auto" />
                         </summary>
                         <div className="mt-3 space-y-3">
                           {category.toMakeStrongerExamples && category.toMakeStrongerExamples.map((example, i) => (
-                            <div key={i} className="p-3 bg-amber-500/10 rounded-lg">
+                            <div key={i} className="p-3 bg-accent-foreground/10 rounded-lg">
                               <div className="flex items-center gap-2 mb-2">
-                                <span className="text-xs font-mono px-2 py-0.5 bg-amber-500/20 rounded text-amber-700">{example.timestamp}</span>
+                                <span className="text-xs font-mono px-2 py-0.5 bg-accent-foreground/20 rounded text-accent-foreground">{example.timestamp}</span>
                               </div>
                               <p className="text-sm text-foreground italic mb-2">"{example.quote}"</p>
                               <p className="text-sm text-muted-foreground">{example.explanation}</p>
@@ -761,7 +759,7 @@ ${containerRef.current.innerHTML}
                           {/* Legacy/additional support for areasForDevelopment */}
                           {category.areasForDevelopment && category.areasForDevelopment.map((area, i) => (
                             <div key={`area-${i}`} className="text-sm text-foreground flex items-start gap-2">
-                              <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                              <AlertTriangle className="w-4 h-4 text-accent-foreground mt-0.5 flex-shrink-0" />
                               {renderFormattedText(area)}
                             </div>
                           ))}
@@ -769,12 +767,12 @@ ${containerRef.current.innerHTML}
                       </details>
                     ) : null}
                     {category.missedOpportunities && category.missedOpportunities.length > 0 && (
-                      <div className="mt-3 border-t border-amber-500/10 pt-3">
-                        <p className="text-xs font-semibold text-amber-700 mb-2">Missed Opportunities:</p>
+                      <div className="mt-3 border-t border-accent-foreground/10 pt-3">
+                        <p className="text-xs font-semibold text-accent-foreground mb-2">Missed Opportunities:</p>
                         <ul className="space-y-1">
                           {category.missedOpportunities.map((missed, i) => (
                             <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
-                              <span className="text-amber-400">â€“</span>
+                              <span className="text-accent-foreground">â€“</span>
                               {missed}
                             </li>
                           ))}
@@ -817,27 +815,27 @@ ${containerRef.current.innerHTML}
                   {/* Research-Informed Suggestion - COLLAPSED BY DEFAULT */}
                   {category.researchSuggestion && (
                     <details className="group">
-                      <summary className="p-4 bg-purple-500/5 rounded-xl border border-purple-500/15 cursor-pointer hover:bg-purple-500/10 transition-colors">
+                      <summary className="p-4 bg-primary/5 rounded-xl border border-primary/15 cursor-pointer hover:bg-primary/10 transition-colors">
                         <div className="flex items-center justify-between">
-                          <h4 className="text-sm font-semibold text-purple-600 flex items-center gap-2">
+                          <h4 className="text-sm font-semibold text-primary flex items-center gap-2">
                             <BookOpen className="w-4 h-4" />
                             ðŸ“š Research-Informed Suggestion: {category.researchSuggestion.technique}
                           </h4>
-                          <ChevronDown className="w-4 h-4 text-purple-600 group-open:rotate-180 transition-transform" />
+                          <ChevronDown className="w-4 h-4 text-primary group-open:rotate-180 transition-transform" />
                         </div>
                       </summary>
-                      <div className="p-4 bg-purple-500/5 rounded-b-xl border border-t-0 border-purple-500/15 -mt-2 pt-4">
+                      <div className="p-4 bg-primary/5 rounded-b-xl border border-t-0 border-primary/15 -mt-2 pt-4">
                         <div className="space-y-2 text-sm">
                           <p className="text-foreground">
-                            <span className="font-medium text-purple-700">How to implement:</span>{" "}
+                            <span className="font-medium text-primary">How to implement:</span>{" "}
                             {category.researchSuggestion.howToImplement}
                           </p>
                           <p className="text-foreground">
-                            <span className="font-medium text-purple-700">Why it works:</span>{" "}
+                            <span className="font-medium text-primary">Why it works:</span>{" "}
                             {category.researchSuggestion.whyItWorks}
                           </p>
                           <p className="text-foreground italic">
-                            <span className="font-medium text-purple-700 not-italic">Example:</span>{" "}
+                            <span className="font-medium text-primary not-italic">Example:</span>{" "}
                             "{category.researchSuggestion.example}"
                           </p>
                         </div>
@@ -854,7 +852,7 @@ ${containerRef.current.innerHTML}
       {/* Lesson Phase Feedback - staff only */}
       {userRole !== "trainee" && (feedback.lessonPhases || feedback.leadPhases || []).length > 0 && (
         <div className="card-elevated overflow-hidden">
-          <div className="p-5 bg-gradient-to-r from-accent/10 to-accent/5 border-b border-border">
+          <div className="p-5 bg-secondary border-b border-border">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
                 <Target className="w-5 h-5 text-accent" />
@@ -941,10 +939,10 @@ ${containerRef.current.innerHTML}
       {/* Standard English Usage - trainee only */}
       {userRole === "trainee" && feedback.standardEnglish && (
         <div className="card-elevated overflow-hidden">
-          <div className="p-5 bg-gradient-to-r from-blue-500/10 to-blue-500/5 border-b border-border">
+          <div className="p-5 bg-secondary border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-primary" />
               </div>
               <div className="flex-1">
                 <h3 className="font-semibold text-foreground text-lg">Standard English Usage</h3>
@@ -959,7 +957,7 @@ ${containerRef.current.innerHTML}
                         key={i}
                         className={cn(
                           "w-5 h-5",
-                          i <= seStars ? "text-yellow-500" : "text-muted-foreground/30"
+                          i <= seStars ? "text-[#F5B800]" : "text-muted-foreground/30"
                         )}
                         fill={i <= seStars ? "currentColor" : "none"}
                       />
@@ -986,10 +984,10 @@ ${containerRef.current.innerHTML}
       {/* ITTECF Indicators - trainee only */}
       {userRole === "trainee" && feedback.ittecfIndicators && feedback.ittecfIndicators.length > 0 && (
         <div className="card-elevated overflow-hidden">
-          <div className="p-5 bg-gradient-to-r from-purple-500/10 to-purple-500/5 border-b border-border">
+          <div className="p-5 bg-secondary border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
-                <Target className="w-5 h-5 text-purple-600" />
+              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                <Target className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <h3 className="font-semibold text-foreground text-lg">ITT & Early Career Framework</h3>
@@ -1003,20 +1001,20 @@ ${containerRef.current.innerHTML}
                 <div className={cn(
                   "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold",
                   indicator.status === "demonstrated" 
-                    ? "bg-emerald-500/20 text-emerald-700" 
+                    ? "bg-success/20 text-success" 
                     : "bg-muted text-muted-foreground"
                 )}>
                   {indicator.status === "demonstrated" ? "✓" : "○"}
                 </div>
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-mono px-2 py-0.5 bg-purple-500/20 rounded text-purple-700">
+                    <span className="text-xs font-mono px-2 py-0.5 bg-primary/20 rounded text-primary">
                       {indicator.standard} {indicator.subCode}
                     </span>
                     <span className={cn(
                       "text-xs px-2 py-0.5 rounded-full font-medium",
                       indicator.status === "demonstrated" 
-                        ? "bg-emerald-500/10 text-emerald-700" 
+                        ? "bg-success/10 text-success" 
                         : "bg-muted text-muted-foreground"
                     )}>
                       {indicator.status === "demonstrated" ? "Demonstrated" : "Not yet evidenced"}
@@ -1048,7 +1046,7 @@ ${containerRef.current.innerHTML}
       </div>
 
       {/* Encouragement Footer */}
-      <div className="bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 rounded-xl p-6 text-center space-y-2">
+      <div className="bg-secondary rounded-xl p-6 text-center space-y-2">
         <p className="text-foreground font-medium">
           Remember: Great teaching is a journey, not a destination. 
         </p>

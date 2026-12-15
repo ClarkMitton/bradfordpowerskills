@@ -505,7 +505,7 @@ export function SessionCompare({ onComplete, userRole }: SessionCompareProps) {
       <div className="section-fade-in flex flex-col items-center justify-center py-16 space-y-6">
         <div className="relative">
           <Loader2 className="w-16 h-16 text-primary animate-spin" />
-          <Sparkles className="w-6 h-6 text-yellow-500 absolute -top-1 -right-1 animate-pulse" />
+          <Sparkles className="w-6 h-6 text-[#F5B800] absolute -top-1 -right-1 animate-pulse" />
         </div>
         <div className="text-center space-y-3">
           <h3 className="text-2xl font-heading font-semibold text-foreground">
@@ -581,7 +581,7 @@ export function SessionCompare({ onComplete, userRole }: SessionCompareProps) {
         <p className="text-sm font-semibold text-foreground">How it works</p>
         {inputMode === "pdf-pdf" && (
           <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
-            <li>Run a PowerED feedback session (Audio Only or Deep Dive)</li>
+            <li>Run a PowerED feedback session (Audio Only feedback)</li>
             <li>On the results page, click <strong>Download Report</strong> to save the PDF</li>
             <li>Upload both saved PDF files here to compare your progress</li>
           </ol>
