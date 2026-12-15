@@ -1,4 +1,4 @@
 # Project architecture
 
 - Audio transcription runs only in `transcribe-audio` using server-side Azure Speech settings; preserve the `{ text, words, audioEvents }` contract and seconds-based timestamps so all session paths share one provider integration.
-- Keep transcription audio ephemeral: upload directly to the provider without app storage or public recording URLs, and never log recordings, transcripts or secret values.
+- Keep transcription audio ephemeral: upload directly to the provider without app storage or public recording URLs, and never log recordings, transcripts or secret values.- AI analysis (`analyze-session`, `compare-sessions`) runs only through `supabase/functions/_shared/ai.ts`. Target: an Azure OpenAI Standard deployment in UK South (`AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_API_KEY`). The Lovable gateway is a TEMPORARY fallback used only while those are unset and is not UK-only; remove `LOVABLE_API_KEY` once Azure is live. Never log prompts, transcripts or keys.

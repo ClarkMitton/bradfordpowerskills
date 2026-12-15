@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { aiConfig as getAiConfig, callAi } from "../_shared/ai.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -363,9 +364,9 @@ serve(async (req) => {
   try {
     const { transcript, selectedPhases, lessonPlan, mode, learnerLevel, subject, selectedCategories, userRole } = await req.json();
     
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      console.error("LOVABLE_API_KEY not configured");
+    const aiConfig = getAiConfig(Deno.env);
+    if (!aiConfig) {
+      console.error("No AI provider configured");
       return new Response(
         JSON.stringify({ error: "Service temporarily unavailable" }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -590,21 +591,13 @@ Respond with valid JSON matching this exact structure:
     }
 
     const callGateway = async () => {
-      return await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
-          messages: [
-            { role: "system", content: systemPrompt + "\n\n" + jsonSchema },
-            { role: "user", content: `Please analyse this classroom session transcript:\n\n${transcript}` }
-          ],
-          temperature: 0.3,
-          max_tokens: 16384,
-        }),
+      return await callAi(aiConfig, {
+        messages: [
+          { role: "system", content: systemPrompt + "\n\n" + jsonSchema },
+          { role: "user", content: `Please analyse this classroom session transcript:\n\n${transcript}` }
+        ],
+        temperature: 0.3,
+        max_tokens: 16384,
       });
     };
 
@@ -647,15 +640,15 @@ Respond with valid JSON matching this exact structure:
         });
       }
       const errorText = await response.text();
-      console.error("AI gateway error:", response.status, errorText);
-      return new Response(JSON.stringify({ error: "AI gateway error" }), {
+      console.error("AI service error:", response.status, errorText);
+      return new Response(JSON.stringify({ error: "AI service error" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     if (!aiResponse) {
-      console.error("Failed to parse AI gateway response after retries:", responseText?.slice(0, 500));
+      console.error("Failed to parse AI service response after retries:", responseText?.slice(0, 500));
       return new Response(JSON.stringify({ error: "The AI service returned an empty response. Please try again in a moment." }), {
         status: 502,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

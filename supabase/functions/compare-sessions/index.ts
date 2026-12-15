@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { aiConfig as getAiConfig, callAi } from "../_shared/ai.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -66,9 +67,9 @@ serve(async (req) => {
   try {
     const body = await req.json();
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      console.error("LOVABLE_API_KEY not configured");
+    const aiConfig = getAiConfig(Deno.env);
+    if (!aiConfig) {
+      console.error("No AI provider configured");
       return new Response(
         JSON.stringify({ error: "Service temporarily unavailable" }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -99,9 +100,9 @@ serve(async (req) => {
           content: [
             { type: "text", text: COMPARISON_PROMPT },
             { type: "text", text: "\n\nHere is PDF A (the EARLIER session report):" },
-            { type: "image_url", image_url: { url: `data:application/pdf;base64,${body.pdfA}` } },
+            { type: "file", file: { filename: "pdfA.pdf", file_data: `data:application/pdf;base64,${body.pdfA}` } },
             { type: "text", text: "\n\nHere is PDF B (the LATER session report):" },
-            { type: "image_url", image_url: { url: `data:application/pdf;base64,${body.pdfB}` } },
+            { type: "file", file: { filename: "pdfB.pdf", file_data: `data:application/pdf;base64,${body.pdfB}` } },
             { type: "text", text: "\n\nPlease read both reports and generate the comparison JSON." },
           ],
         },
@@ -121,14 +122,14 @@ serve(async (req) => {
 
       if (hasPdfA) {
         contentParts.push({ type: "text", text: "\n\nHere is PDF A (the EARLIER session report):" });
-        contentParts.push({ type: "image_url", image_url: { url: `data:application/pdf;base64,${body.pdfA}` } });
+        contentParts.push({ type: "file", file: { filename: "pdfA.pdf", file_data: `data:application/pdf;base64,${body.pdfA}` } });
       } else {
         contentParts.push({ type: "text", text: `\n\nHere is Session A (the EARLIER session report) as text:\n\n${body.reportAText}` });
       }
 
       if (hasPdfB) {
         contentParts.push({ type: "text", text: "\n\nHere is PDF B (the LATER session report):" });
-        contentParts.push({ type: "image_url", image_url: { url: `data:application/pdf;base64,${body.pdfB}` } });
+        contentParts.push({ type: "file", file: { filename: "pdfB.pdf", file_data: `data:application/pdf;base64,${body.pdfB}` } });
       } else {
         contentParts.push({ type: "text", text: `\n\nHere is Session B (the LATER session report) as text:\n\n${body.reportBText}` });
       }
@@ -138,21 +139,9 @@ serve(async (req) => {
       messages = [{ role: "user", content: contentParts }];
     }
 
-    console.log("Sending comparison request to AI gateway...");
+    console.log("Sending comparison request to AI service...");
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages,
-        temperature: 0.3,
-        max_tokens: 4096,
-      }),
-    });
+    const response = await callAi(aiConfig, { messages, temperature: 0.3, max_tokens: 4096 });
 
     if (!response.ok) {
       if (response.status === 429) {
@@ -166,8 +155,8 @@ serve(async (req) => {
         });
       }
       const errorText = await response.text();
-      console.error("AI gateway error:", response.status, errorText);
-      return new Response(JSON.stringify({ error: "AI gateway error" }), {
+      console.error("AI service error:", response.status, errorText);
+      return new Response(JSON.stringify({ error: "AI service error" }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -177,7 +166,7 @@ serve(async (req) => {
     try {
       aiResponse = JSON.parse(responseText);
     } catch {
-      console.error("Failed to parse AI gateway response:", responseText?.slice(0, 500));
+      console.error("Failed to parse AI service response:", responseText?.slice(0, 500));
       return new Response(JSON.stringify({ error: "Invalid response from AI. Please try again." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
