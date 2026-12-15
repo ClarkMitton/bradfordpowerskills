@@ -556,6 +556,24 @@ ${containerRef.current.innerHTML}
 
   return (
     <div ref={combinedRef} className="section-fade-in space-y-8">
+
+      {(feedback as any).meta?.safeguarding && (
+        <div role="note" className="rounded-2xl bg-accent-soft p-5 shadow-md">
+          <p className="font-heading text-lg font-extrabold">This recording may include a safeguarding concern</p>
+          <p className="mt-1 text-base">
+            Some pupil content was removed before analysis and is not in this report. PowerED is not a safeguarding tool. Please follow your setting's safeguarding procedure and speak to your Designated Safeguarding Lead.
+          </p>
+        </div>
+      )}
+      {(feedback as any).meta?.shortSample && (
+        <div role="note" className="rounded-2xl bg-secondary p-5">
+          <p className="font-heading text-lg font-extrabold">A short sample</p>
+          <p className="mt-1 text-base">
+            This recording is about {Math.max(1, Math.round((feedback as any).meta.minutes))} minute{Math.round((feedback as any).meta.minutes) === 1 ? "" : "s"} long, so these ratings are a starting point, not a verdict. Longer recordings give a fuller picture.
+          </p>
+        </div>
+      )}
+
       {/* Celebration Header */}
       <div className="text-center space-y-4 py-4">
         <div className="inline-flex items-center gap-2 text-success bg-success/10 px-4 py-2 rounded-full">
@@ -601,25 +619,6 @@ ${containerRef.current.innerHTML}
 
       {/* Overall Summary - Warm Card */}
       <div className="card-elevated p-8 bg-secondary border-primary/20">
-        {/* Ofsted Grade Badge - staff only */}
-        {userRole !== "trainee" && feedback.ofstedGrade && (
-          <div className="flex items-center justify-center mb-6">
-            <div className={cn(
-              "px-5 py-2.5 rounded-full text-base font-bold border-2",
-              feedback.ofstedGrade.grade === "exceptional" && "bg-success/20 text-success border-success/40",
-              feedback.ofstedGrade.grade === "strong_standard" && "bg-primary/20 text-primary border-primary/40",
-              feedback.ofstedGrade.grade === "expected_standard" && "bg-accent-foreground/20 text-accent-foreground border-accent-foreground/40",
-              feedback.ofstedGrade.grade === "needs_attention" && "bg-accent-foreground/20 text-accent-foreground border-accent-foreground/40",
-              feedback.ofstedGrade.grade === "urgent_improvement" && "bg-destructive/20 text-destructive border-destructive/40"
-            )}>
-              {feedback.ofstedGrade.grade === "exceptional" && "âœ¨ Exceptional"}
-              {feedback.ofstedGrade.grade === "strong_standard" && "â­ Strong Standard"}
-              {feedback.ofstedGrade.grade === "expected_standard" && "✓ Expected Standard"}
-              {feedback.ofstedGrade.grade === "needs_attention" && "âš  Needs Attention"}
-              {feedback.ofstedGrade.grade === "urgent_improvement" && "ðŸš¨ Urgent Improvement"}
-            </div>
-          </div>
-        )}
         <p className="text-lg text-foreground leading-relaxed mb-6">{feedback.overallSummary}</p>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="p-5 bg-success/10 rounded-xl border border-success/20">
@@ -848,93 +847,6 @@ ${containerRef.current.innerHTML}
           ))}
         </div>
       </div>
-
-      {/* Lesson Phase Feedback - staff only */}
-      {userRole !== "trainee" && (feedback.lessonPhases || feedback.leadPhases || []).length > 0 && (
-        <div className="card-elevated overflow-hidden">
-          <div className="p-5 bg-secondary border-b border-border">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
-                <Target className="w-5 h-5 text-accent" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-foreground text-lg">Lesson Phase Feedback</h3>
-                <p className="text-sm text-muted-foreground">How you performed in each lesson phase</p>
-              </div>
-            </div>
-          </div>
-          <div className="divide-y divide-border">
-            {(feedback.lessonPhases || feedback.leadPhases || []).map((phase) => (
-              <div key={phase.phase}>
-                <button
-                  onClick={() => togglePhase(phase.phase)}
-                  className="w-full flex items-center justify-between p-5 hover:bg-secondary/30 transition-colors"
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-lg">
-                      {phase.phase[0]}
-                    </span>
-                    <span className="font-semibold text-foreground text-lg">{phase.phase}</span>
-                    <span
-                      className={cn(
-                        "text-sm px-3 py-1.5 rounded-full border font-medium",
-                        ratingColors[phase.rating] || "bg-muted text-muted-foreground border-border"
-                      )}
-                    >
-                      {ratingLabels[phase.rating] || phase.rating}
-                    </span>
-                  </div>
-                  {expandedPhases.includes(phase.phase) ? (
-                    <ChevronUp className="w-5 h-5 text-muted-foreground" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-muted-foreground" />
-                  )}
-                </button>
-                {expandedPhases.includes(phase.phase) && (
-                  <div className="px-5 pb-6 pl-20 space-y-4 animate-fade-in">
-                    <div className="p-4 bg-secondary/30 rounded-xl">
-                      <h4 className="text-sm font-semibold text-muted-foreground mb-3">
-                        Observations
-                      </h4>
-                      <ul className="space-y-2">
-                        {phase.observations.map((obs, i) => (
-                          <li 
-                            key={i} 
-                            className="text-foreground flex items-start gap-3"
-                          >
-                            <span className="text-primary mt-1">{"\u2022"}</span>
-                            {renderFormattedText(obs)}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    {phase.suggestions.length > 0 && (
-                      <div className="p-4 bg-accent/5 rounded-xl border border-accent/15">
-                        <h4 className="text-sm font-semibold text-accent mb-3">
-                          Suggestions for Next Time
-                        </h4>
-                        <ul className="space-y-2">
-                          {phase.suggestions.map((sug, i) => (
-                            <li 
-                              key={i} 
-                              className="text-foreground flex items-start gap-3"
-                            >
-                              <span className="text-accent mt-1">→</span>
-                              {renderFormattedText(sug)}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Ofsted Grade Section - removed, grade badge now shown in summary */}
 
       {/* Standard English Usage - trainee only */}
       {userRole === "trainee" && feedback.standardEnglish && (

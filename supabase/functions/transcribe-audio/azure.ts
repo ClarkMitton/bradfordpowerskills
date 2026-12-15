@@ -13,7 +13,7 @@ export interface AzureResult {
 
 export function audioValidationError(size: number): string | null {
   if (size < 1024) return "This recording is too short or empty. Please record again.";
-  if (size >= 250 * 1024 * 1024) return "Please upload an audio file smaller than 250 MB.";
+  if (size >= 160 * 1024 * 1024) return "Please upload an audio file smaller than 160 MB (about 15 minutes).";
   return null;
 }
 

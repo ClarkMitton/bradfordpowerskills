@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
         : response.status === 401 || response.status === 403
         ? "Azure Speech rejected access. Please check the Speech key and your Azure resource's access and pricing tier."
         : response.status === 400 || response.status === 413 || response.status === 415
-        ? "Azure could not process this recording. Please use a supported audio file under two hours and smaller than 250 MB."
+        ? "Azure could not process this recording. Please use a supported audio file up to 15 minutes."
         : response.status === 404
         ? "Azure Speech could not find this service. Please check the endpoint and fast transcription availability."
         : "Azure Speech could not complete transcription. Please try again later.";

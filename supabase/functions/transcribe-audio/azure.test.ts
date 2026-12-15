@@ -31,7 +31,7 @@ describe("Azure Speech transcription contract", () => {
   it("rejects empty and oversized recordings but accepts valid sizes", () => {
     assert.match(audioValidationError(1023)!, /record again/);
     assert.equal(audioValidationError(1024), null);
-    assert.match(audioValidationError(250 * 1024 * 1024)!, /smaller than/);
+    assert.match(audioValidationError(160 * 1024 * 1024)!, /smaller than/);
   });
   it("uses the configured Azure endpoint and current fast transcription API", () => {
     assert.equal(azureTranscriptionUrl("https://example.cognitiveservices.azure.com/", "uksouth"),

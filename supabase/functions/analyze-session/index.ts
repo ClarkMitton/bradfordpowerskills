@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { aiConfig as getAiConfig, callAi } from "../_shared/ai.ts";
+import { redactTranscript } from "../_shared/redact.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -63,44 +64,7 @@ Participation data: using speaker labels in the transcript, identify how many di
 ### Domain 6: Pacing & Time Management
 Assess: overall session rhythm, transitions between activities, stated vs actual time allocations, wait time after questions, appropriateness of pace for learner level.
 
-Timer check: where the teacher states a time limit (e.g. 'you have 20 seconds' or 'two minutes'), use the transcript timestamps to calculate the actual elapsed time. State both the stated and actual time. Flag significant discrepancies — overrun or underrun — as this is a key classroom management skill.
-`;
-
-const RATING_CRITERIA = `
-## Star Rating Criteria
-
-### ⭐⭐⭐⭐ (4 Stars) - Exemplary Practice
-- Sophisticated pedagogy with multiple strong examples (3+ instances required)
-- Evidence of clear impact on student learning
-- Consistent application throughout the session
-- Higher-order techniques used effectively
-
-### ⭐⭐⭐ (3 Stars) - Solid Foundation
-- Clear pedagogical intent with effective execution
-- Some areas for refinement identified
-- Good practice with room for extension
-- Mix of techniques with generally positive outcomes
-
-### ⭐⭐ (2 Stars) - Developing Practice
-- Awareness of good practice but inconsistent application
-- Limited depth in approach
-- Some missed opportunities
-- Basic techniques used without extension
-
-### ⭐ (1 Star) - Emerging Practice
-- Limited evidence of the domain
-- Significant gaps in pedagogical approach
-- Major missed opportunities
-- Important area for focused development
-
-CRITICAL RATING RULES:
-1. Require multiple instances - one example ≠ exceptional practice. Demand 3+ strong examples for 4 stars.
-2. Assess patterns, not just presence - don't just note something happened; analyse consistency and quality.
-3. Evaluate sophistication - a recall question is less valuable than an analysis/evaluation question.
-4. Consider impact - did the strategy actually work? Note attempts that didn't land effectively.
-5. Identify what's missing - the absence of expected practices is as important as what's present.
-6. Look for contradictions - cross-reference evidence (warm tone but dismissive responses = contradiction).
-7. Be specific - always reference exact timestamps and quote what was said.
+Timer check: only where the teacher states a time limit (e.g. 'you have 20 seconds' or 'two minutes') AND clearly calls time or stops the task with a timestamp marking it, calculate the actual elapsed time and state both the stated and actual time. Flag significant discrepancies. A later timestamp in the middle of an ongoing activity is not evidence the task ended; if the end of the task is not marked, do not report a discrepancy.
 `;
 
 const TRAINEE_PROGRESSION_CRITERIA = `
@@ -130,6 +94,27 @@ CRITICAL RULES:
 4. Tailor expectations to the stated learner level.
 `;
 
+const STAFF_PROGRESSION_CRITERIA = `
+## Progression Stage Criteria (experienced teachers)
+
+Rate each domain on this three-point scale. The recording is from an experienced teacher, so judge against secure, evidence-informed everyday practice, not against trainee expectations.
+
+### Developing
+A gap in practice an experienced teacher would be expected to have secure. The strategy is missing, inconsistent or not landing. Name what was attempted and what was missing.
+
+### Establishing
+Secure, effective everyday practice. Strategies are evident and mostly effective, with clear intent and room to extend. This is the expected stage for a competent experienced teacher.
+
+### Embedding
+Consistent, sophisticated practice with clear evidenced impact on learners and visible adaptation in response to them. Requires several strong, varied examples across the session. Award sparingly.
+
+CRITICAL RULES:
+1. Do not default to Establishing. If the evidence supports Developing, use it.
+2. Embedding requires multiple strong evidenced examples AND demonstrated adaptation. Never on a single instance.
+3. Judge against evidence-informed general teaching practice (for example Rosenshine's Principles of Instruction and the EEF's guidance on effective teaching), not against a trainee or early-career framework. Do not mention Ofsted or Ofsted grades.
+4. Tailor expectations to the stated learner level.
+`;
+
 const STANDARD_ENGLISH_SECTION = `
 ## Standard English
 
@@ -143,6 +128,8 @@ Star rating guidance:
 - 3 — Some non-standard usage that a learner might internalise
 - 2 — Recurring non-standard forms or colloquialisms in direct instruction
 - 1 — Frequent non-standard usage that undermines language modelling
+
+CALIBRATION: Only flag a slip if you can quote it and it is a genuine grammar error, a colloquialism in direct instruction, or an excessive filler. Do NOT penalise normal spoken-register features: discourse markers ('Okay', 'Right', 'So'), contractions, or natural spoken constructions. If you find no genuine slips, the score is 5.
 
 Listen specifically for:
 - Non-standard grammar: 'we was', 'could of', 'less' vs 'fewer', 'them books'
@@ -280,65 +267,6 @@ One sentence.
 One sentence — the most important thing, not a list.
 `;
 
-const OFSTED_RUBRIC = `
-## Ofsted "Developing Teaching" Audio Transcript Analysis (November 2025 Framework)
-
-From November 2025, Ofsted uses a 5-point grading scale:
-- **Exceptional** - Exemplary practice
-- **Strong standard** - High quality provision  
-- **Expected standard** - Meeting requirements effectively
-- **Needs attention** - Areas requiring development
-- **Urgent improvement** - Critical concerns requiring immediate action
-
-IMPORTANT: Only grade based on evidence PRESENT in the transcript. If something isn't observable (e.g., can't see written feedback, can't observe planning documents), do NOT grade down for its absence. Focus ONLY on what CAN be heard/observed.
-
-### Key Areas to Evaluate from Audio Transcript:
-
-**1. Quality of Explanation and Modelling**
-- Clarity and precision of explanations
-- Use of subject terminology
-- Use of worked examples, models, non-examples
-- Scaffolding that is progressively removed
-- Pre-empting/addressing misconceptions
-
-**2. Questioning and Responsive Teaching**
-- Open, probing questions that extend thinking
-- Strategic wait time (3-5 seconds)
-- Building on learner responses with follow-up questions
-- Real-time adaptation based on learner contributions
-- Question distribution across all learners
-
-**3. Assessment for Learning Through Dialogue**
-- Checking understanding through dialogue
-- Identifying and correcting misconceptions as they emerge
-- Using learner responses diagnostically
-- Feedback embedded in conversation
-
-**4. Pedagogical Techniques in Delivery**
-- Think-aloud strategies making expert thinking visible
-- Retrieval practice and spaced learning
-- Connecting to prior knowledge and future applications
-- Cognitive demand level
-
-**5. Classroom Climate and Expectations**
-- Positive, intellectually rigorous environment
-- High expectations in every interaction
-- Encouraging risk-taking and treating mistakes as learning opportunities
-- Active learner engagement
-
-### Grading Guidance:
-
-**Exceptional**: Sophisticated pedagogy throughout. Masterful questioning with consistent follow-up. All learners actively engaged. Expert scaffolding. Pre-empts misconceptions. Creates intellectually rigorous environment.
-
-**Strong standard**: Consistently clear explanations with good examples. Strong questioning including open questions. Responsive to learner contributions. Positive environment with appropriate challenge.
-
-**Expected standard**: Generally clear explanations. Uses questioning but may rely on closed questions. Some responsiveness to confusion. Adequate environment but may lack richness.
-
-**Needs attention**: Explanations frequently unclear. Superficial questioning. Rarely builds on responses. Minimal checking for understanding. Low expectations evident.
-
-**Urgent improvement**: Explanations consistently unclear or inaccurate. No effective questioning. Completely unresponsive to learner needs. No meaningful feedback. Negative environment.
-`;
-
 const ANALYSIS_RULES = `
 ## Critical Analysis Rules
 
@@ -349,7 +277,9 @@ const ANALYSIS_RULES = `
 5. One instance ≠ pattern. Patterns require multiple evidenced examples before crediting a strength.
 6. Audio gaps must be named, not worked around. If group work or whole-class talk is inaudible, state this explicitly rather than inferring what happened.
 7. Do not award credit for things you cannot observe (written planning, resources not described, student learning that cannot be inferred from audio alone).
-8. If a stated time limit is given (e.g. "you have 20 seconds"), always check it against transcript timestamps and report both stated and actual.
+8. Timer check: only report stated-versus-actual time when the teacher clearly calls time or stops the task AND a timestamp marks it. A later timestamp in the middle of an ongoing activity is NOT evidence the task ended. Timestamps appear only every ~30 seconds, so if you cannot tell when the task ended, do not report a discrepancy.
+8b. Do not judge subject-knowledge accuracy unless a statement is clearly and certainly wrong. If you are unsure, say nothing about it.
+8c. Never quote or reproduce a person's name. Refer to "a student". If the transcript contains a marker such as [sensitive pupil content removed], never speculate about what it contained, never comment on how the teacher handled it, and never mention it in praise or criticism; leave it out entirely.
 9. If vocabulary above the stated learner level is used without scaffolding, always flag it.
 10. If praise is repetitive (e.g. "well done" or "good" used more than five times), always name the phrase, give an approximate count, and suggest 3 varied alternatives.
 11. The absence of good practice is itself feedback — name missed opportunities directly but without harshness.
@@ -362,8 +292,21 @@ serve(async (req) => {
   }
 
   try {
-    const { transcript, selectedPhases, lessonPlan, mode, learnerLevel, subject, selectedCategories, userRole } = await req.json();
+    const { transcript: rawTranscript, selectedPhases, lessonPlan, mode, learnerLevel, subject, selectedCategories, userRole } = await req.json();
     
+    // Cost guard: 15 minutes of speech is roughly 14,000 characters.
+    if (typeof rawTranscript !== "string" || rawTranscript.length > 30000) {
+      return new Response(
+        JSON.stringify({ error: "This transcript is too long. PowerED analyses up to about 15 minutes of speech." }),
+        { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Remove likely pupil names and safeguarding disclosures before the text goes to the model.
+    const redaction = redactTranscript(rawTranscript);
+    const transcript = redaction.text;
+    const shortSample = redaction.minutes < 10;
+
     const aiConfig = getAiConfig(Deno.env);
     if (!aiConfig) {
       console.error("No AI provider configured");
@@ -511,24 +454,20 @@ Respond with valid JSON matching this exact structure:
   "priorityGrowthArea": "Most impactful development area, framed positively as a growth opportunity"
 }`;
     } else {
-      // STAFF PROMPT — star ratings, Ofsted, lesson phases (unchanged from original)
-      systemPrompt = `You are an experienced teacher educator providing honest, precise, and developmental feedback on a classroom session transcript. You are based in the UK and use British English spelling throughout.
+      // STAFF PROMPT — same six domains and progression scale as trainees, general good-practice framing, no frameworks, no Ofsted, no lesson phases
+      systemPrompt = `You are an experienced teacher educator providing honest, precise, and developmental feedback on a classroom session transcript from an experienced teacher. You are based in the UK and use British English spelling throughout.
 
 ${ROLE_AND_PRINCIPLE}
 
-${LESSON_STRUCTURE}
-
 ${DOMAIN_DEFINITIONS}
 
-${RATING_CRITERIA}
+${STAFF_PROGRESSION_CRITERIA}
 
 ${FEEDBACK_STRUCTURE}
 
-${OFSTED_RUBRIC}
-
 ${ANALYSIS_RULES}
 
-${phaseContext}
+Analyse what is evidenced in this recording. It is a snapshot, so some parts of a lesson will be absent; do not comment on absent parts.
 ${categoryContext}
 ${learnerContext}
 ${additionalContext}
@@ -540,13 +479,13 @@ Respond with valid JSON matching this exact structure:
 {
   "sessionMvp": {
     "moment": "Describe the SINGLE BEST teaching moment focusing on WHAT the teacher did pedagogically and WHY it was effective. Do NOT start with a timestamp. 4-6 sentences.",
-    "pedagogyHighlight": "Name the specific technique (e.g., 'Expert Socratic questioning', 'Perfect wait time')"
+    "pedagogyHighlight": "Name the specific technique"
   },
   "categories": [
     {
       "name": "Domain name (one entry per domain — return all six unless filtered: Questioning & Cognitive Challenge, Explanation & Conceptual Clarity, Responsive Teaching & Formative Assessment, Classroom Culture & Learning Environment, Participation & Voice Equity, Pacing & Time Management)",
-      "rating": 1-4,
-      "summary": "2-3 sentence summary explaining the rating",
+      "rating": "developing" | "establishing" | "embedding",
+      "summary": "2-3 sentence summary explaining the stage",
       "whatsWorking": "GENERAL explanation. NO timestamps. Max 4-5 sentences.",
       "whatsWorkingExamples": [
         {"timestamp": "[MM:SS]", "quote": "Exact words spoken", "explanation": "Why this demonstrates the strength"}
@@ -569,26 +508,27 @@ Respond with valid JSON matching this exact structure:
       }
     }
   ],
-  "lessonPhases": [
-    {
-      "phase": "Opening, Core Teaching, or Application only — never Closing. Only include phases genuinely evidenced. If no Opening is present, omit it.",
-      "rating": "exemplary | solid | developing | emerging — these are the ONLY valid values, never use ITTECF status values here",
-      "observations": ["observation with [MM:SS] timestamp"],
-      "suggestions": ["suggestion"]
-    }
-  ],
-  "ofstedGrade": {
-    "grade": "exceptional" | "strong_standard" | "expected_standard" | "needs_attention" | "urgent_improvement",
-    "summary": "2-3 sentence overview through Ofsted lens.",
-    "strengths": ["Key strength with evidence"],
-    "areasForDevelopment": ["Area to strengthen - only if observed"],
-    "caveat": "What could NOT be assessed from audio alone"
-  },
   "overallSummary": "Brief 2-3 sentence summary",
   "topStrength": "Single biggest strength with evidence",
   "priorityGrowthArea": "Most impactful development area, framed positively"
 }`;
     }
+
+
+    // Integrity rules computed from the actual transcript
+    systemPrompt += `
+
+## Evidence limits for THIS transcript
+- Approximate length of this sample: ${redaction.minutes.toFixed(1)} minutes.
+${redaction.hasSpeakerLabels
+  ? "- The transcript has automatic speaker labels (Speaker 1, Speaker 2...). They come from diarisation and can be imperfect. The teacher is normally the speaker with the most talk. Use them for the Participation domain, and describe distribution as approximate."
+  : "- The transcript has NO speaker labels. Do NOT make any claims about how many students spoke, who dominated, or how evenly voices were distributed. For Participation & Voice Equity, say this cannot be assessed from the text, and rate only on structures the teacher visibly uses (for example partner talk, cold calling)."}
+${shortSample
+  ? "- SHORT SAMPLE: this is under 10 minutes, so every rating is provisional. Do not give 'embedding' in any domain. Say in the overallSummary that this is a short sample."
+  : ""}
+${redaction.safeguarding
+  ? "- Some pupil content was removed from the transcript for safeguarding reasons. Never refer to it."
+  : ""}`;
 
     const callGateway = async () => {
       return await callAi(aiConfig, {
@@ -707,7 +647,21 @@ Respond with valid JSON matching this exact structure:
       }
       return obj;
     };
-    feedback = sanitize(feedback);
+    feedback = sanitize(feedback) as Record<string, any>;
+
+    // Deterministic guard rails, whatever the model returned
+    delete feedback.ofstedGrade;
+    delete feedback.lessonPhases;
+    delete feedback.leadPhases;
+    if (shortSample && Array.isArray(feedback.categories)) {
+      for (const c of feedback.categories) if (c?.rating === "embedding") c.rating = "establishing";
+    }
+    feedback.meta = {
+      minutes: Math.round(redaction.minutes * 10) / 10,
+      shortSample,
+      hasSpeakerLabels: redaction.hasSpeakerLabels,
+      safeguarding: redaction.safeguarding,
+    };
 
     return new Response(JSON.stringify(feedback), {
       headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },

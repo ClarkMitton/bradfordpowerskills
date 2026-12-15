@@ -178,45 +178,47 @@ const formatTranscriptWithTimestamps = (
 ): string => {
   if (!words.length) return text;
 
+  // Speaker labels come from Azure's automatic diarisation ("speaker_0" etc.).
+  // They are written into the text as "Speaker 1:" so the analysis can reason
+  // about who is talking. Numbering starts at 1 in order of first appearance.
+  const speakerNumbers = new Map<string, number>();
+  const labelFor = (speaker?: string) => {
+    if (!speaker) return "";
+    if (!speakerNumbers.has(speaker)) speakerNumbers.set(speaker, speakerNumbers.size + 1);
+    return `Speaker ${speakerNumbers.get(speaker)}: `;
+  };
+  const stamp = (t: number) =>
+    `[${Math.floor(t / 60).toString().padStart(2, "0")}:${Math.floor(t % 60).toString().padStart(2, "0")}]`;
+
   const lines: string[] = [];
   let currentLine = "";
   let lastTimestamp = 0;
   let lastSpeaker = "";
-  
+
   words.forEach((word, index) => {
-    const currentTime = word.start;
     const speaker = word.speaker || "";
-    
-    const shouldAddTimestamp = 
-      currentTime - lastTimestamp >= 30 || 
-      (speaker && speaker !== lastSpeaker && lastSpeaker !== "");
-    
-    if (shouldAddTimestamp && currentLine.trim()) {
-      const minutes = Math.floor(currentTime / 60);
-      const seconds = Math.floor(currentTime % 60);
-      const timestamp = `[${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}]`;
-      
+    const speakerChanged = !!speaker && speaker !== lastSpeaker;
+    const longGap = word.start - lastTimestamp >= 30;
+
+    if ((speakerChanged || longGap) && currentLine.trim()) {
       lines.push(currentLine.trim());
-      currentLine = `${timestamp} `;
-      lastTimestamp = currentTime;
+      currentLine = "";
     }
-    
-    if (speaker && speaker !== lastSpeaker) {
-      lastSpeaker = speaker;
+    if (!currentLine && (speakerChanged || longGap || index === 0)) {
+      currentLine = `${stamp(word.start)} ${speakerChanged || index === 0 ? labelFor(speaker) : lastSpeaker ? labelFor(lastSpeaker) : ""}`;
+      lastTimestamp = word.start;
     }
-    
+    if (speakerChanged) lastSpeaker = speaker;
+
     currentLine += word.text + " ";
-    
-    if (word.text.match(/[.!?]$/) && index < words.length - 1) {
+
+    if (word.text.match(/[.!?]$/) && index < words.length - 1 && words[index + 1].speaker === word.speaker) {
       lines.push(currentLine.trim());
       currentLine = "";
     }
   });
-  
-  if (currentLine.trim()) {
-    lines.push(currentLine.trim());
-  }
-  
+
+  if (currentLine.trim()) lines.push(currentLine.trim());
   return lines.join("\n\n");
 };
 

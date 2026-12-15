@@ -37,7 +37,8 @@ const LEARNER_LEVELS = [
 
 const MAX_RECORDING_SECONDS = 15 * 60;
 const MIN_TRANSCRIPT_CHARS = 300;
-const MAX_TRANSCRIPT_CHARS = 60000;
+const MAX_TRANSCRIPT_CHARS = 20000; // ~15 minutes of speech is roughly 14,000 characters
+const UPLOAD_TOLERANCE_SECONDS = 30;
 
 export interface SessionDetails {
   learnerLevel: string;
@@ -158,10 +159,35 @@ export function AudioRecorder({ onFastFeedback, onTranscriptSubmit }: AudioRecor
         return;
       }
 
+      // Cap uploads at 15 minutes so Azure usage stays predictable. We read the
+      // duration in the browser; the file is not sent anywhere at this point.
       const url = URL.createObjectURL(file);
-      setAudioBlob(file);
-      setAudioUrl(url);
-      setFileName(file.name);
+      const probe = new Audio();
+      const accept = () => {
+        setAudioBlob(file);
+        setAudioUrl(url);
+        setFileName(file.name);
+      };
+      const reject = (seconds: number) => {
+        URL.revokeObjectURL(url);
+        event.target.value = "";
+        toast({
+          title: "Recording is too long",
+          description: `This file is ${formatTime(Math.round(seconds))} long. PowerED analyses up to ${MAX_RECORDING_SECONDS / 60} minutes. Please trim it and upload again.`,
+          variant: "destructive",
+        });
+      };
+      probe.preload = "metadata";
+      probe.onloadedmetadata = () => {
+        if (Number.isFinite(probe.duration) && probe.duration > MAX_RECORDING_SECONDS + UPLOAD_TOLERANCE_SECONDS) {
+          reject(probe.duration);
+        } else {
+          accept();
+        }
+      };
+      // If the browser can't read the length, the server size limit still applies.
+      probe.onerror = accept;
+      probe.src = url;
     }
   };
 
@@ -405,10 +431,10 @@ export function AudioRecorder({ onFastFeedback, onTranscriptSubmit }: AudioRecor
               />
               <p className="text-xs text-muted-foreground">
                 {transcriptLength === 0
-                  ? `Paste at least ${MIN_TRANSCRIPT_CHARS} characters.`
+                  ? `Paste at least ${MIN_TRANSCRIPT_CHARS} characters (up to ${MAX_TRANSCRIPT_CHARS.toLocaleString()}, about 15 minutes of speech).`
                   : transcriptTooShort
                   ? `A little more needed — ${MIN_TRANSCRIPT_CHARS - transcriptLength} more characters.`
-                  : `${transcriptLength.toLocaleString()} characters`}
+                  : `${transcriptLength.toLocaleString()} / ${MAX_TRANSCRIPT_CHARS.toLocaleString()} characters`}
               </p>
             </div>
             {renderDetailsForm()}
@@ -466,7 +492,7 @@ export function AudioRecorder({ onFastFeedback, onTranscriptSubmit }: AudioRecor
                 <div className="grid w-full gap-6 sm:grid-cols-3">
                   {[
                     { art: "mic" as const, w: "w-20", t: "Record", d: "Record in the room. It stops by itself at 15 minutes.", cta: "Start recording", primary: true, icon: Mic, on: startRecording },
-                    { art: "cassette" as const, w: "w-28", t: "Upload audio", d: "MP3, WAV, M4A, WebM or OGG. The file isn't kept once it's turned into text.", cta: "Upload audio file", primary: false, icon: Upload, on: () => fileInputRef.current?.click() },
+                    { art: "cassette" as const, w: "w-28", t: "Upload audio", d: "MP3, WAV, M4A, WebM or OGG, up to 15 minutes. The file isn't kept once it's turned into text.", cta: "Upload audio file", primary: false, icon: Upload, on: () => fileInputRef.current?.click() },
                     { art: "clipboard" as const, w: "w-20", t: "Paste a transcript", d: "Already have the words? Paste them in. Timestamps help but aren't needed.", cta: "Paste a transcript", primary: false, icon: ClipboardPaste, on: () => setInputMode("paste") },
                   ].map((o) => (
                     <div key={o.t} className="flex flex-col items-start gap-3 rounded-2xl bg-card p-5 shadow-lg">

@@ -28,9 +28,9 @@ export function WelcomeScreen({
       id: "staff",
       art: "stack",
       tint: "bg-accent",
-      title: "Teaching staff",
+      title: "Teaching Staff",
       description: "Detailed feedback with star ratings and Ofsted-aligned assessment, and one clear next step.",
-      cta: "Start as teaching staff",
+      cta: "Start as Teaching Staff",
     },
   ];
 
